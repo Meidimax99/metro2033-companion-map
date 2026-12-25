@@ -173,7 +173,115 @@ function name_station(stationID,position,sX,sY,canvas) {
 	}
 }
 
-// fade out the map, except for the stations of the given factions (no factions = show everything)
+// follow a metro line as drawLine draws it, as a list of closely spaced points [x,y] on the canvas
+function trace_line(metroLine) {
+	var points = [];
+	var last;
+	function add(length, pointAt) {
+		var steps = Math.max(1, Math.ceil(length/2));
+		for (var n=0;n<=steps;n++) points.push(pointAt(n/steps));
+	}
+	var tracer = {
+		beginPath: function() {},
+		stroke: function() {},
+		moveTo: function(x,y) { last = [x,y]; },
+		lineTo: function(x,y) {
+			var a = last;
+			add(Math.hypot(x-a[0],y-a[1]), function(t) { return [a[0]+(x-a[0])*t, a[1]+(y-a[1])*t]; });
+		},
+		bezierCurveTo: function(bX,bY,cX,cY,x,y) {
+			var a = last;
+			add(Math.hypot(x-a[0],y-a[1])*1.5, function(t) {
+				var u = 1-t;
+				return [
+					u*u*u*a[0] + 3*u*u*t*bX + 3*u*t*t*cX + t*t*t*x,
+					u*u*u*a[1] + 3*u*u*t*bY + 3*u*t*t*cY + t*t*t*y
+				];
+			});
+		},
+		arc: function(cX,cY,radius) {
+			add(2*Math.PI*radius, function(t) { return [cX+radius*Math.cos(t*2*Math.PI), cY+radius*Math.sin(t*2*Math.PI)]; });
+		}
+	};
+	var mapCtx = ctx;
+	ctx = [tracer, tracer];
+	try { drawLine(metroLine); } finally { ctx = mapCtx; }
+	return points;
+}
+
+// station within reach of a point on the canvas
+function station_at(x,y) {
+	var nearest = null;
+	var nearestDistance = 6*scale;
+	stations.forEach(function(s) {
+		var distance = Math.hypot(s.x_position*scale+xShim-x, s.y_position*scale+yShim-y);
+		if (distance < nearestDistance) { nearest = s; nearestDistance = distance; }
+	});
+	return nearest;
+}
+
+function stroke_points(context,points,colour) {
+	if (colour) context.strokeStyle = colour;
+	context.beginPath();
+	points.forEach(function(point) { context.lineTo(point[0],point[1]); });
+	context.stroke();
+}
+
+function is_near(point,points,distance) {
+	return points.some(function(p) { return Math.hypot(p[0]-point[0],p[1]-point[1]) < distance; });
+}
+
+// parts of the section which are drawn as dangerous tunnels
+function dangerous_parts(points,tunnels) {
+	var parts = [];
+	tunnels.forEach(function(tunnel) {
+		var part = [];
+		points.concat([null]).forEach(function(point) {
+			if (point && is_near(point,tunnel,2*scale)) { part.push(point); return; }
+			if (part.length > 6) parts.push(part); // shorter ones only cross the section
+			part = [];
+		});
+	});
+	return parts;
+}
+
+// all sections of track between two neighbouring stations: {from, to, points, colour, dangerous, breaks}
+var line_sections = null;
+function get_line_sections() {
+	if (line_sections) return line_sections;
+	line_sections = [];
+	var tunnels = dangerous_tunnels.map(trace_line);
+	lines.forEach(function(metroLine) {
+		var points = trace_line(metroLine);
+		if (metroLine.line_nodes[0][0] === 2) points = points.concat(points); // circle: go round twice to close the gap
+		var from = null;
+		var section = [];
+		var sections = {};
+		points.forEach(function(point) {
+			section.push(point);
+			var here = station_at(point[0],point[1]);
+			if (!here) return;
+			if (from && here !== from) {
+				// the second time round the circle, sections are found again
+				sections[from.station_id+'-'+here.station_id] = {from: from, to: here, points: section, colour: metroLine.line_colour};
+			}
+			if (here !== from) section = [point];
+			from = here;
+		});
+		Object.keys(sections).forEach(function(key) {
+			var found = sections[key];
+			found.dangerous = dangerous_parts(found.points, tunnels);
+			found.breaks = line_breaks.filter(function(point) {
+				return is_near([point[0]*scale+xShim, point[1]*scale+yShim], found.points, 6*scale);
+			});
+			line_sections.push(found);
+		});
+	});
+	return line_sections;
+}
+
+// fade out the map, except for the stations of the given factions and the direct
+// connections between them (no factions = show everything)
 function filter_factions(factionIDs) {
 	var filterCtx = document.getElementById('filterCanvas').getContext('2d');
 	filterCtx.clearRect(0, 0, 2200, 2200);
@@ -185,11 +293,39 @@ function filter_factions(factionIDs) {
 	filterCtx.globalAlpha = 1;
 	filterCtx.textBaseline = 'middle';
 
+	function isShown(s) { return s && factionIDs.indexOf(s.faction_id) !== -1; }
+
+	var sections = get_line_sections().filter(function(section) { return isShown(section.from) && isShown(section.to); });
+
 	// the drawing functions always use the main map canvases, so swap those while drawing
 	var mapCtx = ctx;
 	ctx = [filterCtx, filterCtx, filterCtx, filterCtx, filterCtx, filterCtx];
 	try {
-		var shown = stations.filter(function(s) { return factionIDs.indexOf(s.faction_id) !== -1; });
+		// tracks between neighbouring stations
+		filterCtx.lineCap = 'round';
+		filterCtx.lineJoin = 'round';
+		filterCtx.lineWidth = 3.5*scale;
+		sections.forEach(function(section) { stroke_points(filterCtx, section.points, section.colour); });
+		sections.forEach(function(section) {
+			section.dangerous.forEach(function(points) { stroke_points(filterCtx, points, '#000000'); });
+			section.breaks.forEach(function(point) { break_line(point[0], point[1]); });
+		});
+
+		// interchanges, copied from the map
+		filterCtx.strokeStyle = filterCtx.fillStyle = filterCtx.createPattern(document.getElementById('lineCanvas'), 'no-repeat');
+		filterCtx.lineWidth = 10*scale;
+		interchange_links.forEach(function(link) {
+			var ends = [[link[0]*scale+xShim, link[1]*scale+yShim], [link[2]*scale+xShim, link[3]*scale+yShim]];
+			if (!isShown(station_at(ends[0][0],ends[0][1])) || !isShown(station_at(ends[1][0],ends[1][1]))) return;
+			stroke_points(filterCtx, ends);
+			ends.forEach(function(end) {
+				filterCtx.beginPath();
+				filterCtx.arc(end[0],end[1],10*scale,0,rad(360));
+				filterCtx.fill();
+			});
+		});
+
+		var shown = stations.filter(isShown);
 		shown.forEach(function(s) { station(s.x_position, s.y_position, s.faction_id, s.symbol_id); });
 		shown.forEach(function(s) { name_station(s.station_id, s.label_point, s.x_position, s.y_position); });
 	} finally {
@@ -251,7 +387,11 @@ function draw_features(feature_array,canvas) {
 
 
 // interchange code
+// every connected pair of stations, collected while drawing
+var interchange_links = [];
+
 function interchange_2(fX,fY, sX,sY, canvas) {
+      interchange_links.push([fX,fY,sX,sY]);
 
       canvas = 1;
 			fX = (fX*scale)+xShim;	fY = (fY*scale)+yShim;
@@ -276,6 +416,7 @@ function interchange_2(fX,fY, sX,sY, canvas) {
 			ctx[canvas].beginPath();ctx[canvas].arc(sX,sY,9*scale,0,rad(360));ctx[canvas].closePath();ctx[canvas].fill();
 		}
 function interchange_3(fX,fY, sX,sY, tX,tY, loop, canvas) {
+  interchange_links.push([fX,fY,sX,sY], [sX,sY,tX,tY], [tX,tY,fX,fY]);
   loop = 1;
   canvas = 1;
 
@@ -313,6 +454,7 @@ function interchange_3(fX,fY, sX,sY, tX,tY, loop, canvas) {
 		}
 
 function interchange_4(fX,fY, sX,sY, tX,tY, rX,rY, canvas) {
+  interchange_links.push([fX,fY,sX,sY], [sX,sY,tX,tY], [tX,tY,rX,rY], [rX,rY,fX,fY], [fX,fY,tX,tY]);
 
 canvas = 1;
 			fX = (fX*scale)+xShim;	fY = (fY*scale)+yShim;
