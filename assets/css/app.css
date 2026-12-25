@@ -128,18 +128,18 @@ label.widget-settings-setting-title {
 .made-with-heart {
   padding: 10px 25px;
 }
-.faction-filter {
+.map-filter {
   display: flex;
   align-items: center;
   min-height: 40px;
   cursor: pointer;
 }
-.faction-filter input {
+.map-filter input {
   flex: none;
   width: 18px;
   height: 18px;
 }
-.faction-filter-colour {
+.map-filter-colour {
   flex: none;
   width: 14px;
   height: 14px;
@@ -147,14 +147,14 @@ label.widget-settings-setting-title {
   border: 1px solid #000;
   border-radius: 50%;
 }
-.faction-filter-name {
+.map-filter-name {
   flex: 1;
 }
-.faction-filter-count {
+.map-filter-count {
   padding-left: 10px;
   color: rgba(0, 0, 0, 0.54);
 }
-.md-button.faction-filter-clear {
+.md-button.map-filter-clear {
   float: right;
   margin: 0;
 }

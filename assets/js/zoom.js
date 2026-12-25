@@ -60,6 +60,34 @@
     zoomTo(pinch.zoom * t.distance / pinch.distance, pinch.point, t.x, t.y);
   }, { passive: false });
 
+  // Moving or zooming the map can end in a click as well: ignore those
+  var press = null;
+  var lastPinch = 0;
+
+  function startPress(e) {
+    if (e.touches && e.touches.length > 1) {
+      lastPinch = Date.now();
+      return;
+    }
+    var p = e.touches ? e.touches[0] : e;
+    press = { x: p.clientX, y: p.clientY, left: holder.scrollLeft, top: holder.scrollTop };
+  }
+
+  holder.addEventListener('mousedown', startPress, true);
+  holder.addEventListener('touchstart', startPress, { capture: true, passive: true });
+  holder.addEventListener('touchmove', function(e) {
+    if (e.touches.length > 1) lastPinch = Date.now();
+  }, { capture: true, passive: true });
+  holder.addEventListener('click', function(e) {
+    if (!press || (e.clientX === 0 && e.clientY === 0)) return; // not from a mouse or finger
+    var moved = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8 ||
+      Math.hypot(holder.scrollLeft - press.left, holder.scrollTop - press.top) > 8;
+    if (moved || Date.now() - lastPinch < 500) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
   holder.addEventListener('wheel', function(e) {
     e.preventDefault();
     var delta = e.deltaY * (e.deltaMode === 1 ? 33 : 1); // Firefox may report lines

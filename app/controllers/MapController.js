@@ -16,6 +16,10 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   // Map
   centerOn(document.getElementById('mapContent'), 0, 0);
   self.highlight_stations = highlight_stations;
+  document.getElementById('canvasHolder').addEventListener('click', function(event) {
+    if (angular.element(event.target).hasClass('station_link')) return;
+    $scope.$apply(function() { mapClicked(event); });
+  });
   
   //Search Panel
   self.simulateQuery = false;
@@ -36,8 +40,14 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   //Faction filter
   self.factionFilter = {};
   self.filterableFactions = countStations(self.factions);
-  self.applyFactionFilter = applyFactionFilter;
   self.clearFactionFilter = clearFactionFilter;
+
+  //Line filter
+  self.lineFilter = {};
+  self.filterableLines = uniqueLines(self.lines);
+  self.clearLineFilter = clearLineFilter;
+
+  self.applyFilters = applyFilters;
   self.isFiltered = isFiltered;
 
   // ******************************
@@ -54,11 +64,11 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     self.language = locale;
     name_set = self.language;
     print_station_labels();
-    applyFactionFilter();
+    applyFilters();
     self.station = null;
   }
 
-  // Faction filter functions
+  // Filter functions
 
   // List the factions which have stations on the map, with their number of stations
   function countStations(factions) {
@@ -76,25 +86,38 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     });
   }
 
-  function selectedFactions() {
-    return self.filterableFactions.filter(function(faction) {
-      return self.factionFilter[faction.id];
-    }).map(function(faction) {
-      return faction.id;
+  // Extensions are separate entries with the same line number
+  function uniqueLines(lines) {
+    return lines.filter(function(line, index) {
+      return lines.findIndex(function(other) {
+        return other.line_number === line.line_number;
+      }) === index;
     });
   }
 
-  function isFiltered() {
-    return selectedFactions().length > 0;
+  // Ids of the ticked entries of a filter
+  function selected(filter) {
+    return Object.keys(filter).filter(function(id) {
+      return filter[id];
+    }).map(Number);
   }
 
-  function applyFactionFilter() {
-    filter_factions(selectedFactions());
+  function isFiltered(filter) {
+    return selected(filter).length > 0;
+  }
+
+  function applyFilters() {
+    filter_map(selected(self.factionFilter), selected(self.lineFilter));
   }
 
   function clearFactionFilter() {
     self.factionFilter = {};
-    applyFactionFilter();
+    applyFilters();
+  }
+
+  function clearLineFilter() {
+    self.lineFilter = {};
+    applyFilters();
   }
 
   /**
@@ -102,6 +125,34 @@ app.controller('MapController', function($scope, $document, FactionService, Line
    * Map functions
    *
    */
+
+  // Click on the map, but not on a station: close the information panel and highlight
+  // the line at this point. Clicking a line again removes the highlight.
+  function mapClicked(event) {
+    closeStation();
+
+    var canvas = document.getElementById('lineCanvas');
+    var rect = canvas.getBoundingClientRect();
+    var zoom = rect.width / canvas.width;
+    var line = line_at((event.clientX - rect.left) / zoom, (event.clientY - rect.top) / zoom, 12 / zoom);
+    if (line === null) return;
+
+    var lines = selected(self.lineFilter);
+    self.lineFilter = {};
+    if (lines.length !== 1 || lines[0] !== line) self.lineFilter[line] = true;
+    applyFilters();
+  }
+
+  function closeStation() {
+    if (self.station == null) return;
+    self.station = null;
+    self.faction = null;
+    self.selectedItem = null;
+    self.searchText = '';
+    // Bring back the search box if the panel was collapsed
+    self.toggle = true;
+    self.toggled = false;
+  }
 
   // Scroll the map so that the element is centered, ignoring coveredLeft pixels on the left
   function centerOn(element, coveredLeft, duration) {

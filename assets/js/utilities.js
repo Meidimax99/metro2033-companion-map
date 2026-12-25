@@ -245,7 +245,7 @@ function dangerous_parts(points,tunnels) {
 	return parts;
 }
 
-// all sections of track between two neighbouring stations: {from, to, points, colour, dangerous, breaks}
+// all sections of track between two neighbouring stations: {from, to, points, line, colour, dangerous, breaks}
 var line_sections = null;
 function get_line_sections() {
 	if (line_sections) return line_sections;
@@ -263,7 +263,7 @@ function get_line_sections() {
 			if (!here) return;
 			if (from && here !== from) {
 				// the second time round the circle, sections are found again
-				sections[from.station_id+'-'+here.station_id] = {from: from, to: here, points: section, colour: metroLine.line_colour};
+				sections[from.station_id+'-'+here.station_id] = {from: from, to: here, points: section, line: metroLine.line_number, colour: metroLine.line_colour};
 			}
 			if (here !== from) section = [point];
 			from = here;
@@ -280,12 +280,26 @@ function get_line_sections() {
 	return line_sections;
 }
 
-// fade out the map, except for the stations of the given factions and the direct
-// connections between them (no factions = show everything)
-function filter_factions(factionIDs) {
+// number of the metro line closest to a point on the canvas, or null
+function line_at(x,y,maxDistance) {
+	var nearest = null;
+	get_line_sections().forEach(function(section) {
+		section.points.forEach(function(point) {
+			var distance = Math.hypot(point[0]-x, point[1]-y);
+			if (distance < maxDistance) { nearest = section.line; maxDistance = distance; }
+		});
+	});
+	return nearest;
+}
+
+// fade out the map, except for
+// - the stations of the given factions and the direct connections between them
+// - the given lines (by line number) and all stations on them
+// (no factions and no lines = show everything)
+function filter_map(factionIDs, lineNumbers) {
 	var filterCtx = document.getElementById('filterCanvas').getContext('2d');
 	filterCtx.clearRect(0, 0, 2200, 2200);
-	if (!factionIDs.length) return;
+	if (!factionIDs.length && !lineNumbers.length) return;
 
 	filterCtx.globalAlpha = 0.85;
 	filterCtx.fillStyle = '#EDE9DD';
@@ -293,9 +307,15 @@ function filter_factions(factionIDs) {
 	filterCtx.globalAlpha = 1;
 	filterCtx.textBaseline = 'middle';
 
-	function isShown(s) { return s && factionIDs.indexOf(s.faction_id) !== -1; }
+	function inFactions(s) { return s && factionIDs.indexOf(s.faction_id) !== -1; }
+	function onLines(section) { return lineNumbers.indexOf(section.line) !== -1; }
 
-	var sections = get_line_sections().filter(function(section) { return isShown(section.from) && isShown(section.to); });
+	var sections = get_line_sections().filter(function(section) {
+		return onLines(section) || (inFactions(section.from) && inFactions(section.to));
+	});
+	var shown = stations.filter(function(s) {
+		return inFactions(s) || sections.some(function(section) { return section.from === s || section.to === s; });
+	});
 
 	// the drawing functions always use the main map canvases, so swap those while drawing
 	var mapCtx = ctx;
@@ -316,7 +336,7 @@ function filter_factions(factionIDs) {
 		filterCtx.lineWidth = 10*scale;
 		interchange_links.forEach(function(link) {
 			var ends = [[link[0]*scale+xShim, link[1]*scale+yShim], [link[2]*scale+xShim, link[3]*scale+yShim]];
-			if (!isShown(station_at(ends[0][0],ends[0][1])) || !isShown(station_at(ends[1][0],ends[1][1]))) return;
+			if (!inFactions(station_at(ends[0][0],ends[0][1])) || !inFactions(station_at(ends[1][0],ends[1][1]))) return;
 			stroke_points(filterCtx, ends);
 			ends.forEach(function(end) {
 				filterCtx.beginPath();
@@ -325,7 +345,6 @@ function filter_factions(factionIDs) {
 			});
 		});
 
-		var shown = stations.filter(isShown);
 		shown.forEach(function(s) { station(s.x_position, s.y_position, s.faction_id, s.symbol_id); });
 		shown.forEach(function(s) { name_station(s.station_id, s.label_point, s.x_position, s.y_position); });
 	} finally {

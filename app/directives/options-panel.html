@@ -42,14 +42,26 @@
             </div>
             <div class="widget-settings-setting-setting">
               <div class="widget-settings-setting-title">
-                <md-icon md-font-icon="material-icons">filter_list</md-icon> <label>Factions</label>
-                <md-button class="faction-filter-clear" ng-show="map.isFiltered()" ng-click="map.clearFactionFilter()">Show all</md-button>
+                <md-icon md-font-icon="material-icons">train</md-icon> <label>Lines</label>
+                <md-button class="map-filter-clear" ng-show="map.isFiltered(map.lineFilter)" ng-click="map.clearLineFilter()">Show all</md-button>
               </div>
-              <label class="faction-filter" ng-repeat="faction in map.filterableFactions | orderBy:'name'">
-                <input type="checkbox" ng-model="map.factionFilter[faction.id]" ng-change="map.applyFactionFilter()">
-                <span class="faction-filter-colour" ng-style="{'background-color': faction.colour}"></span>
-                <span class="faction-filter-name">{{faction.name}}</span>
-                <span class="faction-filter-count">{{faction.count}}</span>
+              <label class="map-filter" ng-repeat="line in map.filterableLines | orderBy:'line_number'">
+                <input type="checkbox" ng-model="map.lineFilter[line.line_number]" ng-change="map.applyFilters()">
+                <span class="map-filter-colour" ng-style="{'background-color': line.line_colour}"></span>
+                <span class="map-filter-name">{{line.line_name}}</span>
+                <span class="map-filter-count">{{line.line_number}}</span>
+              </label>
+            </div>
+            <div class="widget-settings-setting-setting">
+              <div class="widget-settings-setting-title">
+                <md-icon md-font-icon="material-icons">filter_list</md-icon> <label>Factions</label>
+                <md-button class="map-filter-clear" ng-show="map.isFiltered(map.factionFilter)" ng-click="map.clearFactionFilter()">Show all</md-button>
+              </div>
+              <label class="map-filter" ng-repeat="faction in map.filterableFactions | orderBy:'name'">
+                <input type="checkbox" ng-model="map.factionFilter[faction.id]" ng-change="map.applyFilters()">
+                <span class="map-filter-colour" ng-style="{'background-color': faction.colour}"></span>
+                <span class="map-filter-name">{{faction.name}}</span>
+                <span class="map-filter-count">{{faction.count}}</span>
               </label>
             </div>
           </md-content>
