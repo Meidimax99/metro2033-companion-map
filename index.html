@@ -30,7 +30,7 @@
 
     <div id="scene">
       <div id="canvasHolder" class="widget-scene dragscroll" style="cursor: grab; cursor : -o-grab; cursor : -moz-grab; cursor : -webkit-grab;">
-        <div id="mapContent">
+        <div id="mapContent"><div id="mapLayer">
         <canvas id="riverCanvas"    class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <canvas id="lineCanvas"     class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <canvas id="stationCanvas"  class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
@@ -46,7 +46,7 @@
         -->
         <a id="link-{{station.display.station_id}}" class="station_link" ng-repeat="station in map.stations" ng-click="map.highlight_stations(station)" style="top: {{((1.5 * station.display.y_position)+(20*1.5)) - ((7+1)*1.5)}}px; left: {{((1.5 * station.display.x_position)+(150*1.5)) - ((7+1)*1.5)}}px;">
         </a>
-        </div>
+        </div></div>
       </div>
     </div>
     <div class="noprint" id="hidewidgets"></div>
@@ -87,6 +87,7 @@
   <script src="app/services/LineService.js"></script>
   <script src="app/services/StationService.js"></script>
   <script type="text/javascript" src="assets/js/dragscroll.js"></script>
+  <script type="text/javascript" src="assets/js/zoom.js"></script>
   <script type="text/javascript" src="assets/js/angular-scroll.min.js"></script>
   <script type="text/javascript" src="assets/js/utilities.js"></script>
   <script type="text/javascript" src="assets/js/symbols.js"></script>
