@@ -14,7 +14,7 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   self.stations = loadAll();
 
   // Map
-  angular.element(document.querySelector('div.dragscroll')).duScrollTo(150, 500);
+  centerOn(document.getElementById('mapContent'), 0, 0);
   self.highlight_stations = highlight_stations;
   
   //Search Panel
@@ -56,6 +56,21 @@ app.controller('MapController', function($scope, $document, FactionService, Line
    *
    */
 
+  // Scroll the map so that the element is centered, ignoring coveredLeft pixels on the left
+  function centerOn(element, coveredLeft, duration) {
+    var holder = document.getElementById('canvasHolder');
+    var view = holder.getBoundingClientRect();
+    var target = element.getBoundingClientRect();
+
+    // On narrow screens the panel covers nearly everything, so use the full width
+    if (view.width < coveredLeft * 1.5) coveredLeft = 0;
+
+    var left = holder.scrollLeft + target.left + target.width / 2 - (view.left + (view.width + coveredLeft) / 2);
+    var top = holder.scrollTop + target.top + target.height / 2 - (view.top + view.height / 2);
+
+    angular.element(holder).duScrollTo(left, top, duration);
+  }
+
   function highlight_stations(station) {
 
     self.searchText = station.display.station_name;
@@ -71,8 +86,8 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     circle(station.display['x_position'] * scale + xShim, station.display['y_position'] * scale + yShim, 8 * scale, 5);
     ctx[5].stroke();
 
-    var stationPos = angular.element(document.getElementById('link-' + station.display.station_id));
-    angular.element(document.querySelector('div.dragscroll')).scrollToElement(stationPos, 100, 500);
+    // Center the station in the part of the map not covered by the information panel
+    centerOn(document.getElementById('link-' + station.display.station_id), self.toggled ? 0 : 408, 500);
 
     selectedItem(station);
   }

@@ -562,6 +562,7 @@ station-image img{
 
 #scene {
   position: absolute;
+  top: 0;
   left: 0px;
   width: 100%;
   bottom: 0;
@@ -581,11 +582,24 @@ station-image img{
   top: 0;
 }
 #canvasHolder {
-  margin: 10px 0 10px 200px;
-  padding: 0px;
-  height: 100vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  -ms-touch-action: pan-x pan-y;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#canvasHolder::-webkit-scrollbar {
+  display: none;
+}
+/* The border leaves room to move the map in every direction, even on screens larger than the map */
+#mapContent {
   position: relative;
-  overflow: hidden;
+  width: 2200px;
+  height: 2200px;
+  border: solid transparent;
+  border-width: 25vh 25vw;
 }
 .metromap {
   position: absolute;
