@@ -33,6 +33,13 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   self.toggleOptionPanel = toggleOptionPanel;
   self.changeNames = changeNames;
 
+  //Faction filter
+  self.factionFilter = {};
+  self.filterableFactions = countStations(self.factions);
+  self.applyFactionFilter = applyFactionFilter;
+  self.clearFactionFilter = clearFactionFilter;
+  self.isFiltered = isFiltered;
+
   // ******************************
   // Internal methods
   // ******************************
@@ -47,7 +54,47 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     self.language = locale;
     name_set = self.language;
     print_station_labels();
+    applyFactionFilter();
     self.station = null;
+  }
+
+  // Faction filter functions
+
+  // List the factions which have stations on the map, with their number of stations
+  function countStations(factions) {
+    return factions.map(function(faction) {
+      return {
+        id: faction.faction_id,
+        name: faction.faction_name,
+        colour: faction.faction_colour,
+        count: self.stations.filter(function(station) {
+          return station.display.faction_id === faction.faction_id;
+        }).length
+      };
+    }).filter(function(faction) {
+      return faction.count > 0;
+    });
+  }
+
+  function selectedFactions() {
+    return self.filterableFactions.filter(function(faction) {
+      return self.factionFilter[faction.id];
+    }).map(function(faction) {
+      return faction.id;
+    });
+  }
+
+  function isFiltered() {
+    return selectedFactions().length > 0;
+  }
+
+  function applyFactionFilter() {
+    filter_factions(selectedFactions());
+  }
+
+  function clearFactionFilter() {
+    self.factionFilter = {};
+    applyFactionFilter();
   }
 
   /**

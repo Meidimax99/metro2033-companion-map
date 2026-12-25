@@ -173,6 +173,30 @@ function name_station(stationID,position,sX,sY,canvas) {
 	}
 }
 
+// fade out the map, except for the stations of the given factions (no factions = show everything)
+function filter_factions(factionIDs) {
+	var filterCtx = document.getElementById('filterCanvas').getContext('2d');
+	filterCtx.clearRect(0, 0, 2200, 2200);
+	if (!factionIDs.length) return;
+
+	filterCtx.globalAlpha = 0.85;
+	filterCtx.fillStyle = '#EDE9DD';
+	filterCtx.fillRect(0, 0, 2200, 2200);
+	filterCtx.globalAlpha = 1;
+	filterCtx.textBaseline = 'middle';
+
+	// the drawing functions always use the main map canvases, so swap those while drawing
+	var mapCtx = ctx;
+	ctx = [filterCtx, filterCtx, filterCtx, filterCtx, filterCtx, filterCtx];
+	try {
+		var shown = stations.filter(function(s) { return factionIDs.indexOf(s.faction_id) !== -1; });
+		shown.forEach(function(s) { station(s.x_position, s.y_position, s.faction_id, s.symbol_id); });
+		shown.forEach(function(s) { name_station(s.station_id, s.label_point, s.x_position, s.y_position); });
+	} finally {
+		ctx = mapCtx;
+	}
+}
+
 function draw_features(feature_array,canvas) {
   feature_array = features;
   canvas = 2;

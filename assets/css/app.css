@@ -53,6 +53,10 @@ a, button, h1, h2, h3, h4, h5, h6, input, ol, p, textarea, th, ul {
   left: -380px;
   width: 364px;
   height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   background-color: white;
   -webkit-transform: translateX(0);
   transform: translateX(0);
@@ -122,9 +126,37 @@ label.widget-settings-setting-title {
   margin-right: 26px;
 }
 .made-with-heart {
-  position: absolute;
-  bottom: 0px;
-  left: 25px;
+  padding: 10px 25px;
+}
+.faction-filter {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+}
+.faction-filter input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.faction-filter-colour {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 10px;
+  border: 1px solid #000;
+  border-radius: 50%;
+}
+.faction-filter-name {
+  flex: 1;
+}
+.faction-filter-count {
+  padding-left: 10px;
+  color: rgba(0, 0, 0, 0.54);
+}
+.md-button.faction-filter-clear {
+  float: right;
+  margin: 0;
 }
 
 /**/
