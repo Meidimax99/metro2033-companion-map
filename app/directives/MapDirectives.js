@@ -19,6 +19,13 @@ app.directive('factionDescription', function (){
   }
 });
 
+app.directive('lineDescription', function (){
+  return {
+    restrict: 'E',
+    templateUrl: 'app/directives/line-description.html'
+  }
+});
+
 app.directive('stationImage', function (){
   return {
     restrict: 'E',

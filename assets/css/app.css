@@ -555,6 +555,40 @@ station-image img{
   max-width:100%;
 }
 
+/* let the tabs fill the rest of the panel, so that long texts scroll */
+.widget-pane-content-holder station-image, .widget-pane-content-holder station-name {
+  flex: none;
+}
+.widget-pane-content-holder > md-tabs {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+@media (max-height: 850px) {
+  station-image, station-image img {
+    height: 200px;
+  }
+}
+
+@media (max-height: 560px) {
+  station-image, station-image img {
+    height: 100px;
+  }
+}
+
+/* wiki descriptions */
+.wiki-text {
+  white-space: pre-line;
+}
+.widget-pane-section-content-text.wiki-text {
+  padding: 0;
+}
+.wiki-source {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
 /* D6 */
 #d6Button {
   z-index: 100;

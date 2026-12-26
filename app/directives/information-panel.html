@@ -11,6 +11,12 @@
               <station-description></station-description>
             </md-tab-body>
           </md-tab>
+          <md-tab id="line-tab" ng-disabled="!map.line">
+            <md-tab-label>Line</md-tab-label>
+            <md-tab-body>
+              <line-description></line-description>
+            </md-tab-body>
+          </md-tab>
           <md-tab id="faction-tab" ng-disabled="map.faction == false">
             <md-tab-label>Faction</md-tab-label>
             <md-tab-body>
