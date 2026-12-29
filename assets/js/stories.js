@@ -12,6 +12,7 @@ var story_connections = [
 ];
 
 var shown_stories = []; // [{story, colour}]
+var shown_story_stations = []; // ids of all stations on these paths
 
 // neighbours of each station: {station_id: [{to, points, length}]}
 var story_networks = {};
@@ -199,6 +200,7 @@ function show_stories(selected) {
 function draw_stories() {
 	var storyCtx = document.getElementById('storyCanvas').getContext('2d');
 	storyCtx.clearRect(0, 0, 2200, 2200);
+	shown_story_stations = [];
 	if (!shown_stories.length) return;
 
 	// fade out the map, unless the filters or D6 already do
@@ -221,6 +223,8 @@ function draw_stories() {
 		return {colour: entry.colour, parts: parts};
 	});
 
+	shown_story_stations = Object.keys(shown).map(Number);
+
 	// paths using the same part are drawn side by side
 	var badges = [];
 	paths.forEach(function(path) {
@@ -241,7 +245,7 @@ function draw_stories() {
 	var mapCtx = ctx;
 	ctx = [storyCtx, storyCtx, storyCtx, storyCtx, storyCtx, storyCtx];
 	try {
-		var shownStations = Object.keys(shown).map(Number).map(find_station);
+		var shownStations = shown_story_stations.map(find_station);
 		shownStations.forEach(function(s) { station(s.x_position, s.y_position, s.faction_id, s.symbol_id); });
 		shownStations.forEach(function(s) { name_station(s.station_id, s.label_point, s.x_position, s.y_position); });
 	} finally {

@@ -6,7 +6,7 @@ app.service('LineService', function($filter) {
   };
 
   this.getById = function(id) {
-    var found = $filter('filter')(this._lines, {
+    var found = $filter('filter')(this._lines.concat(d6_lines), {
       line_id: id
     }, true);
     if (found.length) {

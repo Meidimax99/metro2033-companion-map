@@ -48,6 +48,8 @@
         -->
         <a id="link-{{station.display.station_id}}" class="station_link" ng-repeat="station in map.stations" ng-click="map.highlight_stations(station)" style="top: {{((1.5 * station.display.y_position)+(20*1.5)) - ((7+1)*1.5)}}px; left: {{((1.5 * station.display.x_position)+(150*1.5)) - ((7+1)*1.5)}}px;">
         </a>
+        <a id="link-{{station.display.station_id}}" class="station_link" ng-repeat="station in map.d6Stations" ng-show="map.isD6StationVisible(station)" ng-click="map.highlight_stations(station)" style="top: {{((1.5 * station.display.y_position)+(20*1.5)) - ((7+1)*1.5)}}px; left: {{((1.5 * station.display.x_position)+(150*1.5)) - ((7+1)*1.5)}}px;">
+        </a>
         </div></div>
       </div>
     </div>
@@ -57,8 +59,8 @@
     <story-legend></story-legend>
 
     <form id="d6Button">
-      <input type="button" id="showD6" value="Show D6" onclick="draw_D6();"/>
-      <input type="button" id="hideD6" value="Hide D6" onclick="hide_D6();"/>
+      <input type="button" id="showD6" value="Show D6" ng-click="map.toggleD6()"/>
+      <input type="button" id="hideD6" value="Hide D6" ng-click="map.toggleD6()"/>
     </form>
 
     <footer-buttons></footer-buttons>

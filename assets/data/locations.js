@@ -4143,7 +4143,7 @@ var features = [{
 
 var d6_lines = [{
   "line_id": 15,
-  "line_number": 13,
+  "line_number": "",
   "line_name": "D6",
   "line_nodes": [
     [0, 173,740], // PARK POBEDY
@@ -4170,7 +4170,7 @@ var d6_lines = [{
   "line_colour": "#F9C010"
 },{
   "line_id": 16,
-  "line_number": 13,
+  "line_number": "",
   "line_name": "D6",
   "line_nodes": [
       [0, 520,599],
@@ -4179,7 +4179,7 @@ var d6_lines = [{
   "line_colour": "#F9C010"
 },{
   "line_id": 17,
-  "line_number": 13,
+  "line_number": "",
   "line_name": "D6",
   "line_nodes": [
       [0, 840,435],
@@ -4203,7 +4203,7 @@ var d6_stations = [{
   "label_point": 9,
   "x_position": 372,
   "y_position": 613,
-  "line_id": 20,
+  "line_id": 15,
   "faction_id": 3,
   "symbol_id": 3
 }, {
@@ -4214,7 +4214,7 @@ var d6_stations = [{
   "label_point": 3,
   "x_position": 445,
   "y_position": 650,
-  "line_id": 20,
+  "line_id": 15,
   "faction_id": 3,
   "symbol_id": 3
 }, {
@@ -4225,7 +4225,7 @@ var d6_stations = [{
   "label_point": 3,
   "x_position": 555,
   "y_position": 634,
-  "line_id": 20,
+  "line_id": 15,
   "faction_id": 24,
   "symbol_id": 24
 },{
@@ -4236,7 +4236,7 @@ var d6_stations = [{
   "label_point": 9,
   "x_position": 173,
   "y_position": 742,
-  "line_id": 20,
+  "line_id": 15,
   "faction_id": 20,
   "symbol_id": 20
 },{
@@ -4247,7 +4247,7 @@ var d6_stations = [{
   "label_point": 9,
   "x_position": 475,
   "y_position": 460,
-  "line_id": 20,
+  "line_id": 15,
   "faction_id": 4,
   "symbol_id": 4
 },  

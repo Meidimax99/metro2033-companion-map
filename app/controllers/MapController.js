@@ -11,11 +11,14 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   self.station_status = null;
   self.factions = FactionService.getList();
   self.lines = LineService.getList();
-  self.stations = loadAll();
+  self.stations = toItems(StationService.getList());
+  self.d6Stations = toItems(StationService.getD6List());
 
   // Map
   centerOn(document.getElementById('mapContent'), 0, 0);
   self.highlight_stations = highlight_stations;
+  self.toggleD6 = toggleD6;
+  self.isD6StationVisible = isD6StationVisible;
   document.getElementById('canvasHolder').addEventListener('click', function(event) {
     if (angular.element(event.target).hasClass('station_link')) return;
     $scope.$apply(function() { mapClicked(event); });
@@ -180,6 +183,16 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     applyFilters();
   }
 
+  function toggleD6() {
+    if (is_D6_shown()) hide_D6();
+    else draw_D6();
+  }
+
+  // D6 stations are only on the map while D6 or a story path through them is shown
+  function isD6StationVisible(station) {
+    return is_D6_shown() || shown_story_stations.indexOf(station.display.station_id) !== -1;
+  }
+
   function closeStation() {
     if (self.station == null) return;
     self.station = null;
@@ -244,7 +257,8 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   }
 
   function querySearch(query) {
-    var results = query ? self.stations.filter(createFilterFor(query)) : self.stations,
+    var searchable = self.stations.concat(self.d6Stations.filter(isD6StationVisible));
+    var results = query ? searchable.filter(createFilterFor(query)) : searchable,
       deferred;
     if (self.simulateQuery) {
       deferred = $q.defer();
@@ -322,9 +336,8 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   /**
    * Build `stations` list of key/value pairs
    */
-  function loadAll() {
-    var allstations = StationService.getList();
-    return allstations.map(function(station) {
+  function toItems(stations) {
+    return stations.map(function(station) {
       return {
         value: station.station_name.toLowerCase(),
         display: station
