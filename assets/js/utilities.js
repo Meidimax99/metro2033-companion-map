@@ -353,7 +353,7 @@ function filter_map(factionIDs, lineNumbers) {
 }
 
 function draw_features(feature_array,canvas) {
-  feature_array = features;
+  feature_array = feature_array || features;
   canvas = 2;
 	// draw features
 	for (i=0;i<feature_array.length;i++) {
@@ -886,38 +886,33 @@ function draw_D6() {
 	document.getElementById('showD6').style.display="none";
 	document.getElementById('hideD6').style.display="block";
 
-	var canvas = 4;
+	var d6Ctx = ctx[4];
 
 	// fade out main metro
-	ctx[canvas].globalAlpha = 0.80;
-    ctx[canvas].rect(0, 0, 2200, 2200);
-    ctx[canvas].fillStyle = '#EDE9DD';
-    ctx[canvas].fill();
-   	ctx[canvas].globalAlpha = 1;
+	d6Ctx.clearRect(0, 0, 2200, 2200);
+	d6Ctx.globalAlpha = 0.80;
+	d6Ctx.fillStyle = '#EDE9DD';
+	d6Ctx.fillRect(0, 0, 2200, 2200);
+	d6Ctx.globalAlpha = 1;
 
-    // draw side tunnels
-    for (i = 0; i < d6_side_tunnels.length; i++) {
-       thisLink = d6_side_tunnels[i];
-       side_tunnel(thisLink,canvas);
-    }
-
-	// draw line
-	for (i = 0; i < d6_lines.length; i++) {
-		var line = d6_lines[i];
-		drawLine(line,1,canvas);
-		drawLine(line,0,canvas);
+	// the drawing functions always use the main map canvases, so swap those while drawing
+	var mapCtx = ctx;
+	ctx = [d6Ctx, d6Ctx, d6Ctx, d6Ctx, d6Ctx, d6Ctx];
+	try {
+		d6_side_tunnels.forEach(function(tunnel) { side_tunnel(tunnel); });
+		d6_lines.forEach(function(d6Line) { drawLine(d6Line); });
+		d6_stations.forEach(function(s) {
+			station(s.x_position, s.y_position, s.faction_id, s.symbol_id);
+			name_station(s.station_id, s.label_point, s.x_position, s.y_position);
+		});
+		draw_features(d6_features);
+	} finally {
+		ctx = mapCtx;
 	}
+}
 
-	// draw stations
-	for (i = 0; i < d6_stations.length; i++) {
-        thisStation = d6_stations[i];
-        station(thisStation['x_position'], thisStation['y_position'], thisStation['faction_id'], thisStation['symbol_id'],canvas);
-        name_station(thisStation['station_id'],thisStation['label_point'],thisStation['x_position'], thisStation['y_position'],canvas)
-    }
-
-	// draw features
-	draw_features(d6_features,canvas);
-
+function is_D6_shown() {
+	return document.getElementById('showD6').style.display === "none";
 }
 
 

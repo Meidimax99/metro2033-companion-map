@@ -64,6 +64,7 @@ app.controller('MapController', function($scope, $document, FactionService, Line
     self.language = locale;
     name_set = self.language;
     print_station_labels();
+    if (is_D6_shown()) draw_D6();
     applyFilters();
     self.station = null;
   }
