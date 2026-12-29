@@ -21,17 +21,22 @@ var stories = [{
   "story_id": "book_2033",
   "story_name": "Metro 2033",
   "story_type": "book",
-  // TEST - not the path of the book, only there to try out all kinds of connections
+  // the book up to SERPUKHOVSKAYA, to be continued
   "story_path": [
-    {"station": 33},                                             // VDNKH
-    {"station": 36, "via": "metro"},                             // PROSPEKT MIRA
-    {"station": 131, "via": "surface"},                          // TRUBNAYA
-    {"station": 11, "via": "vents", "points": [[590,418]]},      // TSVETNOY BULVAR
-    {"station": 12, "via": "metro"},                             // CHEKHOVSKAYA
-    {"station": 14, "via": "metro"},                             // BOROVITSKAYA
-    {"station": 84, "via": "metro"},                             // BIBLIOTEKA IM. LENINA
-    {"station": 202, "via": "tunnel", "points": [[534,638]]},    // KREMLIN (D6)
-    {"station": 201, "via": "d6"}                                // GENSHTAB (D6)
+    {"station": 33},                    // VDNKH
+    {"station": 34, "via": "metro"},    // ALEKSEEVSKAYA
+    {"station": 35, "via": "metro"},    // RIZHSKAYA
+    {"station": 36, "via": "metro"},    // PROSPEKT MIRA
+    {"station": 38, "via": "metro"},    // SUKHAREVSKAYA
+    {"station": 40, "via": "metro"},    // KITAY-GOROD (line 6)
+    {"station": 106, "via": "metro"},   // KITAY-GOROD (line 7)
+    {"station": 107, "via": "metro"},   // KUZNETSKY MOST
+    {"station": 110, "via": "metro"},   // PUSHKINSKAYA
+    {"station": 109, "via": "metro"},   // TVERSKAYA
+    {"station": 153, "via": "metro"},   // PAVELETSKAYA
+    {"station": 154, "via": "metro"},   // PAVELETSKAYA (HANSA)
+    {"station": 16, "via": "metro"},    // DOBRYNINSKAYA (HANSA)
+    {"station": 28, "via": "metro"}     // SERPUKHOVSKAYA
   ]
 }, {
   "story_id": "book_2034",

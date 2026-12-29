@@ -8,9 +8,11 @@
 // D6 stations: 200 DOM PRAVITELSTVA, 201 GENSHTAB, 202 KREMLIN. The D6 stations PARK POBEDY and MAYAKOVSKAYA
 // are at the same place as 194 and 142 on the main map, so use those ids.
 
+// Example:
+//   33: {
+//     "book_2033": "What happens at VDNKH in the book.",
+//     "game_2033": "What happens at VDNKH in the game."
+//   }
+
 var story_descriptions = {
-  // VDNKH
-  33: {
-    "book_2033": "TEST - this is where the description for the book will be."
-  }
 }
