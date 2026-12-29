@@ -1,4 +1,4 @@
-app.controller('MapController', function($scope, $document, FactionService, LineService, StationService) {
+app.controller('MapController', function($scope, $document, FactionService, LineService, StationService, StoryService) {
 
   //Initialization
   var self = this;
@@ -46,6 +46,14 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   self.lineFilter = {};
   self.filterableLines = uniqueLines(self.lines);
   self.clearLineFilter = clearLineFilter;
+
+  //Story paths of the books and games
+  self.stories = StoryService.getList();
+  self.selectedStories = [];
+  self.storyConnections = [];
+  self.storyDescriptions = [];
+  self.toggleStory = toggleStory;
+  self.isStorySelected = isStorySelected;
 
   self.applyFilters = applyFilters;
   self.isFiltered = isFiltered;
@@ -119,6 +127,34 @@ app.controller('MapController', function($scope, $document, FactionService, Line
   function clearLineFilter() {
     self.lineFilter = {};
     applyFilters();
+  }
+
+  // Story functions
+
+  function isStorySelected(story) {
+    return self.selectedStories.some(function(entry) {
+      return entry.story === story;
+    });
+  }
+
+  function toggleStory(story) {
+    var selectedStories = self.selectedStories.map(function(entry) {
+      return entry.story;
+    });
+    if (isStorySelected(story)) selectedStories.splice(selectedStories.indexOf(story), 1);
+    else selectedStories.push(story);
+
+    self.selectedStories = selectedStories.map(function(selectedStory, index) {
+      return { story: selectedStory, colour: story_colours[index % story_colours.length] };
+    });
+    self.storyConnections = story_connections.filter(function(connection) {
+      return selectedStories.some(function(selectedStory) {
+        return selectedStory.story_path.some(function(stop) {
+          return stop.via === connection.id;
+        });
+      });
+    });
+    show_stories(self.selectedStories);
   }
 
   /**
@@ -233,6 +269,7 @@ app.controller('MapController', function($scope, $document, FactionService, Line
       self.station_name = StationService.getNameByIdAndLocale(item.display.station_id, self.language);
       self.line = LineService.getById(item.display.line_id);
       self.faction = FactionService.getById(item.display.faction_id);
+      self.storyDescriptions = StoryService.getDescriptions(item.display.station_id);
       if (self.line != false) {
         angular.element(document.querySelector('div.widget-pane-section-header-description')).css('background-color', self.line.line_colour);
         angular.element(document.querySelector('md-tabs-canvas')).css('background-color', shadeColor(self.line.line_colour, -20));
@@ -271,6 +308,7 @@ app.controller('MapController', function($scope, $document, FactionService, Line
       highlight_stations(item);
       self.line = LineService.getById(item.display.line_id);
       self.faction = FactionService.getById(item.display.faction_id);
+      self.storyDescriptions = StoryService.getDescriptions(item.display.station_id);
       if (self.line != false) {
         angular.element(document.querySelector('div.widget-pane-section-header-description')).css('background-color', self.line.line_colour);
         angular.element(document.querySelector('md-tabs-canvas')).css('background-color', shadeColor(self.line.line_colour, -20));

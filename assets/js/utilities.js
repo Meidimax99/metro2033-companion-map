@@ -210,10 +210,10 @@ function trace_line(metroLine) {
 }
 
 // station within reach of a point on the canvas
-function station_at(x,y) {
+function station_at(x,y,candidates) {
 	var nearest = null;
 	var nearestDistance = 6*scale;
-	stations.forEach(function(s) {
+	(candidates || stations).forEach(function(s) {
 		var distance = Math.hypot(s.x_position*scale+xShim-x, s.y_position*scale+yShim-y);
 		if (distance < nearestDistance) { nearest = s; nearestDistance = distance; }
 	});
@@ -245,13 +245,10 @@ function dangerous_parts(points,tunnels) {
 	return parts;
 }
 
-// all sections of track between two neighbouring stations: {from, to, points, line, colour, dangerous, breaks}
-var line_sections = null;
-function get_line_sections() {
-	if (line_sections) return line_sections;
-	line_sections = [];
-	var tunnels = dangerous_tunnels.map(trace_line);
-	lines.forEach(function(metroLine) {
+// sections of track between two neighbouring stations: {from, to, points, line, colour}
+function trace_sections(metroLines,metroStations) {
+	var found = [];
+	metroLines.forEach(function(metroLine) {
 		var points = trace_line(metroLine);
 		if (metroLine.line_nodes[0][0] === 2) points = points.concat(points); // circle: go round twice to close the gap
 		var from = null;
@@ -259,7 +256,7 @@ function get_line_sections() {
 		var sections = {};
 		points.forEach(function(point) {
 			section.push(point);
-			var here = station_at(point[0],point[1]);
+			var here = station_at(point[0],point[1],metroStations);
 			if (!here) return;
 			if (from && here !== from) {
 				// the second time round the circle, sections are found again
@@ -268,13 +265,21 @@ function get_line_sections() {
 			if (here !== from) section = [point];
 			from = here;
 		});
-		Object.keys(sections).forEach(function(key) {
-			var found = sections[key];
-			found.dangerous = dangerous_parts(found.points, tunnels);
-			found.breaks = line_breaks.filter(function(point) {
-				return is_near([point[0]*scale+xShim, point[1]*scale+yShim], found.points, 6*scale);
-			});
-			line_sections.push(found);
+		Object.keys(sections).forEach(function(key) { found.push(sections[key]); });
+	});
+	return found;
+}
+
+// all sections on the main map, with their dangerous parts and breaks
+var line_sections = null;
+function get_line_sections() {
+	if (line_sections) return line_sections;
+	var tunnels = dangerous_tunnels.map(trace_line);
+	line_sections = trace_sections(lines, stations);
+	line_sections.forEach(function(section) {
+		section.dangerous = dangerous_parts(section.points, tunnels);
+		section.breaks = line_breaks.filter(function(point) {
+			return is_near([point[0]*scale+xShim, point[1]*scale+yShim], section.points, 6*scale);
 		});
 	});
 	return line_sections;
@@ -296,10 +301,13 @@ function line_at(x,y,maxDistance) {
 // - the stations of the given factions and the direct connections between them
 // - the given lines (by line number) and all stations on them
 // (no factions and no lines = show everything)
+var map_filtered = false;
 function filter_map(factionIDs, lineNumbers) {
+	map_filtered = factionIDs.length > 0 || lineNumbers.length > 0;
+	draw_stories();
 	var filterCtx = document.getElementById('filterCanvas').getContext('2d');
 	filterCtx.clearRect(0, 0, 2200, 2200);
-	if (!factionIDs.length && !lineNumbers.length) return;
+	if (!map_filtered) return;
 
 	filterCtx.globalAlpha = 0.85;
 	filterCtx.fillStyle = '#EDE9DD';
@@ -909,6 +917,7 @@ function draw_D6() {
 	} finally {
 		ctx = mapCtx;
 	}
+	draw_stories();
 }
 
 function is_D6_shown() {
@@ -921,6 +930,7 @@ function hide_D6() {
 	document.getElementById('hideD6').style.display="none";
 
 	ctx[4].clearRect(0, 0, 2200, 2200); // Poof! Gone!
+	draw_stories();
 }
 
 

@@ -1,0 +1,10 @@
+<div id="storyLegend" class="noprint" ng-show="map.selectedStories.length > 1 || map.storyConnections.length">
+  <div class="story-legend-entry" ng-repeat="entry in map.selectedStories" ng-if="map.selectedStories.length > 1">
+    <span class="story-legend-colour" ng-style="{'background-color': entry.colour}"></span>
+    <span>{{entry.story.story_name}} ({{entry.story.story_type}})</span>
+  </div>
+  <div class="story-legend-entry" ng-repeat="connection in map.storyConnections">
+    <canvas class="story-legend-sample" width="88" height="40" story-connection="connection.id"></canvas>
+    <span>{{connection.name}}</span>
+  </div>
+</div>

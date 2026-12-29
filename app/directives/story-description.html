@@ -1,0 +1,7 @@
+<div class="widget-pane-section-content" layout="column">
+  <div class="story-description" ng-repeat="description in map.storyDescriptions">
+    <div class="widget-pane-section-content-title">{{description.story.story_name}} ({{description.story.story_type}})</div>
+    <div class="widget-pane-section-content-text wiki-text">{{description.text}}</div>
+  </div>
+  <div class="widget-pane-section-content-text" ng-if="!map.storyDescriptions.length">There are no descriptions of this station for any of the books or games.</div>
+</div>

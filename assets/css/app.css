@@ -607,6 +607,49 @@ station-image img{
 
 
 
+/* STORY PATHS */
+#storyLegend {
+  position: fixed;
+  z-index: 3;
+  top: 60px;
+  right: 20px;
+  max-width: 220px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  background-color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  #storyLegend {
+    top: auto;
+    bottom: 30px;
+    right: 10px;
+  }
+}
+.story-legend-entry {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 13px;
+}
+.story-legend-colour {
+  flex: none;
+  width: 44px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 3px;
+}
+.story-legend-sample {
+  flex: none;
+  width: 44px;
+  height: 20px;
+  margin-right: 10px;
+}
+.story-description {
+  margin-bottom: 20px;
+}
+
 /*FOOTER*/
 
 .scene-footer-container {

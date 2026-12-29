@@ -16,9 +16,7 @@
                 <label>Metro Books</label>
               </div>
               <div>
-                <md-button ng-disabled="true">2034</md-button>
-                <md-button ng-disabled="true">2033</md-button>
-                <md-button ng-disabled="true">2035</md-button>
+                <md-button ng-repeat="story in map.stories | filter:{story_type: 'book'}:true" ng-disabled="!story.story_path.length" ng-class="{'md-raised md-primary': map.isStorySelected(story)}" ng-click="map.toggleStory(story)">{{story.story_name.replace('Metro ', '')}}</md-button>
               </div>
             </div>
             <div class="widget-settings-setting-setting">
@@ -26,8 +24,7 @@
                 <md-icon md-font-icon="material-icons">games</md-icon> <label>Metro Games</label>
               </div>
               <div>
-                <md-button ng-disabled="true">2033</md-button>
-                <md-button ng-disabled="true">Last Light</md-button>
+                <md-button ng-repeat="story in map.stories | filter:{story_type: 'game'}:true" ng-disabled="!story.story_path.length" ng-class="{'md-raised md-primary': map.isStorySelected(story)}" ng-click="map.toggleStory(story)">{{story.story_name.replace('Metro ', '')}}</md-button>
               </div>
             </div>
             <div class="widget-settings-setting-setting">

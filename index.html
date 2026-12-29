@@ -37,6 +37,7 @@
         <canvas id="labelCanvas"    class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <canvas id="filterCanvas"   class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <canvas id="d6Canvas"       class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
+        <canvas id="storyCanvas"    class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <canvas id="effectCanvas"   class="metromap widget-scene-canvas" width="2200" height="2200"></canvas>
         <!--
           // values from utilities.js
@@ -53,6 +54,7 @@
     <div class="noprint" id="hidewidgets"></div>
     <div class="noprint" id="showwidgets"></div>
     <options-panel></options-panel>
+    <story-legend></story-legend>
 
     <form id="d6Button">
       <input type="button" id="showD6" value="Show D6" onclick="draw_D6();"/>
@@ -80,6 +82,8 @@
   <!-- Data -->
   <script src="assets/data/locations.js"></script>
   <script src="assets/data/descriptions.js"></script>
+  <script src="assets/data/story_paths.js"></script>
+  <script src="assets/data/story.js"></script>
   <!-- Controllers -->
   <script src="app/controllers/MapController.js"></script>
   <!-- Directives -->
@@ -88,11 +92,13 @@
   <script src="app/services/FactionService.js"></script>
   <script src="app/services/LineService.js"></script>
   <script src="app/services/StationService.js"></script>
+  <script src="app/services/StoryService.js"></script>
   <script type="text/javascript" src="assets/js/dragscroll.js"></script>
   <script type="text/javascript" src="assets/js/zoom.js"></script>
   <script type="text/javascript" src="assets/js/angular-scroll.min.js"></script>
   <script type="text/javascript" src="assets/js/utilities.js"></script>
   <script type="text/javascript" src="assets/js/symbols.js"></script>
+  <script type="text/javascript" src="assets/js/stories.js"></script>
 
   <!-- <script type="text/javascript" src="assets/js/stations.js"></script> -->
 
